@@ -2,12 +2,12 @@ package vectorshandler;
 
 import java.util.Objects;
 
-public final class Vector3D implements VectorMath<Vector3D>{
+public final class Vector3 implements VectorMath<Vector3>{
     private final double x;
     private final double y;
     private final double z;
 
-    public Vector3D(double x, double y, double z) {
+    public Vector3(double x, double y, double z) {
         this.x = x + 0.0;
         this.y = y + 0.0;
         this.z = z + 0.0;
@@ -18,18 +18,18 @@ public final class Vector3D implements VectorMath<Vector3D>{
     public double z() { return z; }
 
     @Override
-    public Vector3D add(Vector3D v) {
-        return new Vector3D(x + v.x, y + v.y, z + v.z);
+    public Vector3 add(Vector3 v) {
+        return new Vector3(x + v.x, y + v.y, z + v.z);
     }
 
     @Override
-    public Vector3D subtract(Vector3D v) {
-        return new Vector3D(x - v.x, y - v.y, z - v.z);
+    public Vector3 subtract(Vector3 v) {
+        return new Vector3(x - v.x, y - v.y, z - v.z);
     }
 
     @Override
-    public Vector3D multiply(double lambda) {
-        return new Vector3D(x * lambda, y * lambda, z * lambda);
+    public Vector3 multiply(double lambda) {
+        return new Vector3(x * lambda, y * lambda, z * lambda);
     }
 
     @Override
@@ -38,7 +38,7 @@ public final class Vector3D implements VectorMath<Vector3D>{
     }
 
     @Override
-    public double dotProduct(Vector3D v) {
+    public double dotProduct(Vector3 v) {
         return x * v.x + y * v.y + z * v.z;
     }
 
@@ -50,8 +50,8 @@ public final class Vector3D implements VectorMath<Vector3D>{
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof Vector3D)) return false;
-        Vector3D other = (Vector3D) o;
+        if (!(o instanceof Vector3)) return false;
+        Vector3 other = (Vector3) o;
         return Double.compare(x, other.x) == 0
                 && Double.compare(y, other.y) == 0
                 && Double.compare(z, other.z) == 0;
@@ -63,15 +63,15 @@ public final class Vector3D implements VectorMath<Vector3D>{
     }
 
     @Override
-    public boolean isCloseTo(Vector3D v, double eps) {
+    public boolean isCloseTo(Vector3 v, double eps) {
         return Math.abs(x - v.x) <= eps && Math.abs(y - v.y) <= eps && Math.abs(z - v.z) <= eps;
     }
 
-    public Vector3D vectorProduct(Vector3D v) {
+    public Vector3 vectorProduct(Vector3 v) {
         double i = y * v.z - z * v.y;
         double j = z * v.x - x * v.z;
         double k = x * v.y - y * v.x;
 
-        return new Vector3D(i, j, k);
+        return new Vector3(i, j, k);
     }
 }
