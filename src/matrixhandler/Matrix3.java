@@ -8,35 +8,52 @@ import java.util.Objects;
 public final class Matrix3 implements MatrixMath<Matrix3, Vector3> {
     private final double[][] m;
 
-    public Matrix3(double[][] m) {
-        if (m.length != 3 ||
-            m[0].length != 3 ||
-            m[1].length != 3 ||
-            m[2].length != 3) {
-            throw new IllegalArgumentException("Matrix must be 3x3");
-        }
-
-        this.m = new double[3][3];
-
-        for (int i = 0; i < 3; i++) {
-            this.m[i] = m[i].clone();
-        }
+    public Matrix3(double[][] source) {
+        this(validatedCopy(source), true);
     }
 
-    public Matrix3(
-            double a11, double a12, double a13,
-            double a21, double a22, double a23,
-            double a31, double a32, double a33
-    ) {
-        this.m = new double[][] {
+    public Matrix3( double a11, double a12, double a13,
+                    double a21, double a22, double a23,
+                    double a31, double a32, double a33 ) {
+        this(new double[][] {
                 {a11, a12, a13},
                 {a21, a22, a23},
                 {a31, a32, a33}
-        };
+        }, true);
+    }
+
+    private Matrix3(double[][] data, boolean trusted) {
+        this.m = data;
+    }
+
+    private static Matrix3 of(double[][] data) {
+        return new Matrix3(data, true);
+    }
+
+    private static double[][] validatedCopy(double[][] source) {
+        Objects.requireNonNull(source, "Matrix data cannot be null");
+
+        if (source.length != 3) {
+            throw new IllegalArgumentException("Matrix must be 3x3");
+        }
+
+        double[][] copy = new double[3][];
+
+        for (int i = 0; i < 3; i++) {
+            Objects.requireNonNull(source[i], "Matrix row cannot be null");
+
+            if (source[i].length != 3) {
+                throw new IllegalArgumentException("Matrix must be 3x3");
+            }
+
+            copy[i] = source[i].clone();
+        }
+
+        return copy;
     }
 
     public double[] get(int i) {
-        return this.m[i];
+        return this.m[i].clone();
     }
 
     public double get(int i, int j) {
@@ -44,69 +61,69 @@ public final class Matrix3 implements MatrixMath<Matrix3, Vector3> {
     }
 
     @Override
-    public Matrix3 add(Matrix3 m) {
-        Objects.requireNonNull(m, "Matrix cannot be null");
+    public Matrix3 add(Matrix3 other) {
+        Objects.requireNonNull(other, "Matrix cannot be null");
 
-        double[][] mData = new double[3][3];
+        double[][] data = new double[3][3];
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
-                mData[i][j] = get(i, j) + m.get(i, j);
+                data[i][j] = get(i, j) + other.get(i, j);
             }
         }
 
-        return new Matrix3(mData);
+        return of(data);
     }
 
     @Override
-    public Matrix3 subtract(Matrix3 m) {
-        Objects.requireNonNull(m, "Matrix cannot be null");
+    public Matrix3 subtract(Matrix3 other) {
+        Objects.requireNonNull(other, "Matrix cannot be null");
 
-        double[][] mData = new double[3][3];
+        double[][] data = new double[3][3];
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
-                mData[i][j] = get(i, j) - m.get(i, j);
+                data[i][j] = get(i, j) - other.get(i, j);
             }
         }
 
-        return new Matrix3(mData);
+        return of(data);
     }
 
     @Override
     public Matrix3 multiply(double lambda) {
-        double[][] mData = new double[3][3];
+        double[][] data = new double[3][3];
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
-                mData[i][j] = get(i, j) * lambda;
+                data[i][j] = get(i, j) * lambda;
             }
         }
 
-        return new Matrix3(mData);
-
+        return of(data);
     }
 
     @Override
-    public Matrix3 multiply(Matrix3 m) {
-        Objects.requireNonNull(m, "Matrix cannot be null");
+    public Matrix3 multiply(Matrix3 other) {
+        Objects.requireNonNull(other, "Matrix cannot be null");
 
-        double[][] mData = new double[3][3];
+        double[][] data = new double[3][3];
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
-                mData[i][j] = get(i, 0) * m.get(0, j) +
-                                get(i, 1) * m.get(1, j) +
-                                get(i, 2) * m.get(2, j);
+                data[i][j] = get(i, 0) * other.get(0, j) +
+                        get(i, 1) * other.get(1, j) +
+                        get(i, 2) * other.get(2, j);
             }
         }
 
-        return new Matrix3(mData);
-
+        return of(data);
     }
 
     @Override
     public Vector3 multiply(Vector3 v) {
+        Objects.requireNonNull(v, "Vector cannot be null");
+
         double[] result = new double[3];
         double[] vector = {v.x(), v.y(), v.z()};
 
@@ -121,15 +138,15 @@ public final class Matrix3 implements MatrixMath<Matrix3, Vector3> {
 
     @Override
     public Matrix3 transpose() {
-        double[][] m = new double[3][3];
+        double[][] data = new double[3][3];
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
-                m[i][j] = get(j,i);
+                data[i][j] = get(j, i);
             }
         }
 
-        return new Matrix3(m);
+        return of(data);
     }
 
     @Override
@@ -143,12 +160,19 @@ public final class Matrix3 implements MatrixMath<Matrix3, Vector3> {
     }
 
     @Override
-    public String toString() {
-        StringBuilder s = new StringBuilder();
-        s.append(Arrays.toString(this.get(0))).append('\n');
-        s.append(Arrays.toString(this.get(1))).append('\n');
-        s.append(Arrays.toString(this.get(2))).append('\n');
+    public boolean equals(Object o) {
+        return o instanceof Matrix3 other && Arrays.deepEquals(m, other.m);
+    }
 
-        return s.toString();
+    @Override
+    public int hashCode() {
+        return Arrays.deepHashCode(m);
+    }
+
+    @Override
+    public String toString() {
+        return Arrays.toString(this.get(0)) + '\n' +
+                Arrays.toString(this.get(1)) + '\n' +
+                Arrays.toString(this.get(2)) + '\n';
     }
 }
