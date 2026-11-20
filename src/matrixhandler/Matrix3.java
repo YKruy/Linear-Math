@@ -6,6 +6,14 @@ import java.util.Arrays;
 import java.util.Objects;
 
 public final class Matrix3 implements MatrixMath<Matrix3, Vector3> {
+    public static final Matrix3 ZERO = new Matrix3(new double[3][3], true);
+
+    public static final Matrix3 IDENTITY = new Matrix3(new double[][] {
+            {1, 0, 0},
+            {0, 1, 0},
+            {0, 0, 1}
+    }, true);
+
     private final double[][] m;
 
     public Matrix3(double[][] source) {
